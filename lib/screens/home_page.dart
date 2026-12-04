@@ -1,7 +1,9 @@
-import 'package:kora_clash/card_page.dart';
-import 'package:kora_clash/card_tile.dart';
-import 'package:kora_clash/cards_data.dart';
-import 'package:kora_clash/player_card.dart';
+import 'package:kora_clash/screens/card_page.dart';
+import 'package:kora_clash/widgets/card_tile.dart';
+import 'package:kora_clash/data/cards_data.dart';
+import 'package:kora_clash/data/demo_teams.dart';
+import 'package:kora_clash/screens/match_page.dart';
+import 'package:kora_clash/models/player.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomePage extends StatefulWidget {
@@ -15,11 +17,11 @@ class _HomePageState extends State<HomePage> {
   List<Player> mySquad = [];
 
   Future<void> _openCard(Player card) async {
-    bool? picked = await Navigator.push(context, MaterialPageRoute(builder: (context) => CardPage(card: card)));
-    if (!context.mounted) return; // 🛡️ the screen may be gone after the wait
+    bool? picked = await Navigator.push(context, MaterialPageRoute(builder: (context) => CardPage(player: card)));
+    if (!context.mounted) return; // the screen may be gone after the wait
 
     if (picked != true) {
-      return; // ❌ Not now, or the back arrow (null)
+      return; // Not now, or the back arrow (null)
     }
     if (mySquad.contains(card)) {
       _say('🙂 ${card.name} is already in your squad');
@@ -46,7 +48,7 @@ class _HomePageState extends State<HomePage> {
       cards.add(
         GestureDetector(
           onTap: () => _openCard(card),
-          child: CardTile(card: card, picked: mySquad.contains(card)),
+          child: CardTile(player: card, picked: mySquad.contains(card)),
         ),
       );
     }
@@ -63,6 +65,12 @@ class _HomePageState extends State<HomePage> {
           '⚽ Kora Clash   🧑‍🤝‍🧑 ${mySquad.length}/5',
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => MatchScreen(me: myTeam(), cpu: cpuTeam()))),
+            child: const Text('⚽ Play a match', style: TextStyle(color: Colors.white)),
+          ),
+        ],
       ),
       body: GridView.count(crossAxisCount: 3, childAspectRatio: 0.57, padding: const EdgeInsets.all(12), crossAxisSpacing: 12, mainAxisSpacing: 12, children: _renderCards()),
     );

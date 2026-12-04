@@ -1,20 +1,21 @@
-import 'package:kora_clash/player_card.dart';
+import 'package:kora_clash/data/enums.dart';
+import 'package:kora_clash/models/player.dart';
 import 'package:material_ui/material_ui.dart';
 
-// 🖼️ The photo box: one place, reused by CardTile and CardPage
-Widget photoBox(Player card, double size) {
+// The photo box: one place, reused by CardTile and CardPage
+Widget photoBox(Player player, double size) {
   return Container(
     width: size,
     height: size,
     decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
     child: Center(
-      // 🖼️ player photo goes here later
-      child: Text(card.emoji, style: TextStyle(fontSize: size * 0.6)),
+      // player photo goes here later
+      child: Text(player.flag.emoji, style: TextStyle(fontSize: size * 0.6)),
     ),
   );
 }
 
-// 💊 A white pill with bold text
+// A white pill with bold text
 Widget pill(String text) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -26,18 +27,29 @@ Widget pill(String text) {
   );
 }
 
-// 🃏 One card on the pitch
-class CardTile extends StatelessWidget {
-  const CardTile({super.key, required this.card, required this.picked});
+Color cardColor(PlayerType type) {
+  switch (type) {
+    case PlayerType.defender:
+      return Colors.red;
+    case PlayerType.striker:
+      return Colors.lightGreen;
+    case PlayerType.keeper:
+      return Colors.lightBlue;
+  }
+}
 
-  final Player card;
+// One card on the pitch
+class CardTile extends StatelessWidget {
+  const CardTile({super.key, required this.player, required this.picked});
+
+  final Player player;
   final bool picked;
 
   BoxDecoration _frame() {
     return BoxDecoration(
-      color: card.color(),
+      color: cardColor(player.type),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: picked ? Colors.white : card.color(), width: 3),
+      border: Border.all(color: picked ? const Color.fromARGB(255, 106, 85, 85) : cardColor(player.type), width: 3),
     );
   }
 
@@ -48,24 +60,24 @@ class CardTile extends StatelessWidget {
       decoration: _frame(),
       child: Column(
         children: [
-          photoBox(card, 90),
+          photoBox(player, 90),
           const SizedBox(height: 4),
           Text(
-            card.name,
+            player.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ),
           Text(
-            card.position(),
+            player.type.toString(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
           const SizedBox(height: 4),
-          pill('💪 ${card.power()}'),
-          Text('💰 ${card.price}', style: const TextStyle(color: Colors.white)),
+          pill('💪 ${player.power()}'),
+          Text('💰 ${player.price}', style: const TextStyle(color: Colors.white)),
         ],
       ),
     );

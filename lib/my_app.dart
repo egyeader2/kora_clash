@@ -1,4 +1,4 @@
-import 'package:kora_clash/home_page.dart';
+import 'package:kora_clash/screens/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MyApp extends StatelessWidget {
